@@ -299,10 +299,12 @@ assign DBG_VBUS_A = {VBUS_A,1'b0};
 //--------------------------------------------------------------
 
 wire [15:0] genie_data;
-CODES #(.ADDR_WIDTH(24), .DATA_WIDTH(16), .BIG_ENDIAN(1)) codes
+// Block RAM code table (cheat_lookup.sv). Codes are cleared by GG_RESET only, so a cheat
+// file loaded before or after the ROM both work.
+CODES_RAM #(.INDEX_W(10)) codes
 (
 	.clk(MCLK),
-	.reset(LOADING | GG_RESET),
+	.reset(GG_RESET),
 	.enable(~GG_EN),
 	.code(GG_CODE),
 	.available(GG_AVAILABLE),

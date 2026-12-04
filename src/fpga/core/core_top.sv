@@ -456,6 +456,12 @@ reg lightgun_enabled             = 0;
 reg show_crosshair               = 1;
 reg [7:0] dpad_aim_speed         = 4;
 
+// Cheats
+// cheat_mode[0]: cheats on. cheat_mode[1]: use the per-cheat switches (per-game menu),
+// otherwise every code in the loaded file is active.
+reg [1:0] cheat_mode             = 0;
+reg [15:0] cheat_switches        = 0;
+
 always @(posedge clk_74a) begin
     reset_counter = reset_counter + 1;
     if (~osnotify_inmenu && reset_delay > 0) begin
@@ -485,7 +491,11 @@ always @(posedge clk_74a) begin
         32'h00000100: lightgun_enabled          <= bridge_wr_data[0];
         32'h00000104: show_crosshair            <= bridge_wr_data[0];
         32'h00000108: dpad_aim_speed            <= bridge_wr_data[7:0];
+        32'h00000300: cheat_mode                <= bridge_wr_data[1:0];
       endcase
+
+      // 0x400-0x43C: one switch per cheat (per-game menu)
+      if (bridge_addr[31:6] == 26'h10) cheat_switches[bridge_addr[5:2]] <= bridge_wr_data[0];
     end
 end
 
@@ -1134,12 +1144,81 @@ synch_3 pause_s (
 
 wire reset = ~reset_n | cart_download | region_set;
 
+///////////////////////////////////////////////
+// Cheats
+///////////////////////////////////////////////
+
+// Cheat file loader. Matched by address (0x5xxxxxxx), not by data slot ID: at core boot APF
+// loads every slot without announcing each one, so an ID check misses the boot-time load.
+wire        cheat_wr;
+wire [27:0] cheat_addr;
+wire [7:0]  cheat_dout;
+
+data_loader #(
+	.ADDRESS_MASK_UPPER_4(4'h5)
+) cheat_loader (
+	.clk_74a(clk_74a),
+	.clk_memory(clk_sys),
+
+	.bridge_wr(bridge_wr),
+	.bridge_endian_little(bridge_endian_little),
+	.bridge_addr(bridge_addr),
+	.bridge_wr_data(bridge_wr_data),
+
+	.write_en  (cheat_wr),
+	.write_addr(cheat_addr),
+	.write_data(cheat_dout)
+);
+
+wire [15:0] cheat_group_en = cheat_mode[1] ? cheat_switches : 16'hFFFF;
+wire [15:0] cheat_group_en_s;
+wire        cheats_enabled_s;
+
+synch_3 #(.WIDTH(17)) cheat_settings_s (
+	{cheat_group_en, cheat_mode[0]},
+	{cheat_group_en_s, cheats_enabled_s},
+	clk_sys
+);
+
+// A new ROM forgets the previous game's codes; its own cheat file loads after it
+reg cart_download_d = 0;
+always @(posedge clk_sys) cart_download_d <= cart_download;
+
+wire         gg_reset;
+wire [128:0] gg_code;
+
+cheat_manager #(
+	.MAX_CODES(64),
+	.RESET_WAIT(1100)   // CODES_RAM clears 1024 entries
+) cheat_manager (
+	.clk(clk_sys),
+
+	.wr  (cheat_wr),
+	.addr(cheat_addr),
+	.din (cheat_dout),
+
+	.clear(cart_download & ~cart_download_d),
+
+	.group_en(cheat_group_en_s),
+
+	.gg_reset(gg_reset),
+	.gg_code (gg_code),
+
+	.stored_count(),
+	.active_count()
+);
+
 system system
 (
 	.RESET_N(~reset && !reset_delay),
 	.MCLK(clk_sys),
 
 	.LOADING(cart_download),
+
+	.GG_RESET(gg_reset),
+	.GG_EN(~cheats_enabled_s),
+	.GG_CODE(gg_code),
+	.GG_AVAILABLE(),
 	.EXPORT(|region_req),
 	.PAL(0),
 	.SRAM_QUIRK(sram_quirk),

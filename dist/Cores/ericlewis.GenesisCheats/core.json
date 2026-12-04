@@ -2,13 +2,15 @@
     "core": {
         "magic": "APF_VER_1",
         "metadata": {
-            "platform_ids": ["genesis"],
-            "shortname": "Genesis",
-            "description": "Sega Genesis, known as the Mega Drive outside North America, is a 16-bit fourth-generation home video game console developed and sold by Sega.",
+            "platform_ids": [
+                "genesis"
+            ],
+            "shortname": "GenesisCheats",
+            "description": "Sega Genesis, known as the Mega Drive outside North America, is a 16-bit fourth-generation home video game console developed and sold by Sega. Cheat support (MiSTer .gg) added.",
             "author": "ericlewis",
             "url": "https://github.com/ericlewis/openfpga-genesis",
-            "version": "0.4.2",
-            "date_release": "2022-10-08"
+            "version": "0.4.2-cheats.1",
+            "date_release": "2026-12-04"
         },
         "framework": {
             "target_product": "Analogue Pocket",

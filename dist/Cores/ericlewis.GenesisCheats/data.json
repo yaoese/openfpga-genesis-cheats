@@ -1,0 +1,43 @@
+{
+    "data": {
+        "magic": "APF_VER_1",
+        "data_slots": [
+            {
+                "id": 0,
+                "name": "Cartridge",
+                "required": true,
+                "parameters": "0x109",
+                "extensions": [
+                    "md",
+                    "bin",
+                    "gen",
+                    "smd"
+                ],
+                "address": "0x10000000"
+            },
+            {
+                "id": 10,
+                "name": "Save",
+                "required": false,
+                "nonvolatile": true,
+                "parameters": "0x84",
+                "extensions": [
+                    "sav"
+                ],
+                "address": "0x60000000"
+            },
+            {
+                "id": 12,
+                "name": "Cheats",
+                "required": false,
+                "parameters": "0xD",
+                "nonvolatile": true,
+                "extensions": [
+                    "gg"
+                ],
+                "size_maximum": "0x400",
+                "address": "0x50000000"
+            }
+        ]
+    }
+}

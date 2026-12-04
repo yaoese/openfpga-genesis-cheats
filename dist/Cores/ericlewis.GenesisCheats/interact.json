@@ -11,6 +11,17 @@
         "value": 1
       },
       {
+        "name": "Enable Cheats",
+        "id": 15,
+        "type": "check",
+        "enabled": true,
+        "persist": true,
+        "address": "0x00000300",
+        "writeonly": true,
+        "defaultval": 0,
+        "value": 1
+      },
+      {
         "name": "Region",
         "id": 99,
         "type": "list",
@@ -74,17 +85,6 @@
         "address": "0x00000100",
         "writeonly": true,
         "defaultval": 0,
-        "value": 1
-      },
-      {
-        "name": "Show Crosshair",
-        "id": 71,
-        "type": "check",
-        "enabled": true,
-        "persist": true,
-        "address": "0x00000104",
-        "writeonly": true,
-        "defaultval": 1,
         "value": 1
       },
       {
