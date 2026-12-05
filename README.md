@@ -3,10 +3,10 @@
 > **This is NOT the original core.** It is a modified version of
 > [openfpga-genesis](https://github.com/ericlewis/openfpga-genesis) by **Eric Lewis (ericlewis)**, with MiSTer-style cheat code support added.
 > All credit for the core itself goes to the original author(s) and the MiSTer project.
-> I (yaoese) only added the cheat feature. Licensed under GPL-3.0, same as the original.
+> I (yaoese) only added the cheat feature. License: the same terms as the original project (the original repository has no license file; the MiSTer code it is based on is GPL).
 >
 > **这不是原版核心。** 这是 **Eric Lewis (ericlewis)** 的 [openfpga-genesis](https://github.com/ericlewis/openfpga-genesis) 的修改版，只加了类似 MiSTer 的金手指功能。
-> 核心本身的功劳全部属于原作者和 MiSTer 项目，我（yaoese）只是做了金手指的修改。协议与原版相同（GPL-3.0）。
+> 核心本身的功劳全部属于原作者和 MiSTer 项目，我（yaoese）只是做了金手指的修改。协议：与原版项目相同（原仓库没有 LICENSE 文件；它所基于的 MiSTer 代码是 GPL）。
 
 ## What was added / 新增内容
 
