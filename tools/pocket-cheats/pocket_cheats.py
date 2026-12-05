@@ -34,6 +34,8 @@ REPO_ARCHIVE = "https://github.com/MiSTer-devel/Cheats_MiSTer/archive/refs/heads
 # 支持金手指的核心。core_dir 是 SD 卡 Cores 下的文件夹名。
 CORES = {
     "nes": {
+        "libretro": ["Nintendo - Nintendo Entertainment System"],
+        "legacy_cleanup": True,
         "core_dir": "agg23.NESCheats",
         "platform": "nes",
         "rom_exts": [".nes"],
@@ -48,6 +50,8 @@ CORES = {
                          "Square Pixels", "Extra Sprites"],
     },
     "snes": {
+        "libretro": ["Nintendo - Super Nintendo Entertainment System"],
+        "lr_code": lambda c: snes_par(c),
         "core_dir": "agg23.SNESCheats",
         "platform": "snes",
         "rom_exts": [".sfc", ".smc", ".bs"],
@@ -62,6 +66,7 @@ CORES = {
                          "Pseudo Transparency"],
     },
     "gb": {
+        "libretro": ["Nintendo - Game Boy"],
         "custom_example": "00A-17B-C49 01FF12C1",
         "core_dir": "budude2.GBCheats",
         "platform": "gb",
@@ -76,6 +81,7 @@ CORES = {
                          "Enable FF", "Enable FF Sound", "No Audio Pops"],
     },
     "gbc": {
+        "libretro": ["Nintendo - Game Boy Color", "Nintendo - Game Boy"],
         "custom_example": "00A-17B-C49 01FF12C1",
         "core_dir": "budude2.GBCCheats",
         "platform": "gbc",
@@ -89,7 +95,282 @@ CORES = {
         "fill_options": ["Enable GBA", "Original Colors", "Enable Rumble", "Enable FF",
                          "Enable FF Sound", "No Audio Pops"],
     },
+    "gba": {
+        "core_dir": "mincer_ray.GBACheats",
+        "platform": "gba",
+        "rom_exts": [".gba"],
+        "db_folder": "GBA",
+        "max_codes": 32,  # MiSTer GBA 金手指引擎最多 32 个码
+        "index_bits": 28,  # 不是查表结构，没有存储位置冲突
+        "cheat_ext": ".gg",
+        "mode_addr": 0x300,
+        "switch_base": 0x400,
+        "custom_example": "02000100:63 03001234:03E7",
+        "fill_options": ["Modify Colors", "Fast Forward Mode", "Button Turbo",
+                         "Fast Forward Render"],
+    },
+    "pce": {
+        "libretro": ["NEC - PC Engine - TurboGrafx 16", "NEC - PC Engine SuperGrafx"],
+        "core_dir": "agg23.PCEngineCheats",
+        "platform": "pce",
+        "rom_exts": ['.pce', '.sgx'],
+        "db_folder": "TGFX16",
+        "max_codes": 64,
+        "index_bits": 11,
+        "cheat_ext": ".gg",
+        "mode_addr": 0x500,
+        "switch_base": 0x400,
+        "copier_header": 512,
+        "custom_example": "1F0040:63 0E1234?A9:EA",
+        "fill_options": ['Use Turbo Tap', 'Use 6 Button Ctrl', 'Button I Turbo', 'Button II Turbo', 'Extra Sprites', 'Raw RGB Color', 'Master Audio Boost'],
+    },
+    "sms": {
+        "libretro": ["Sega - Master System - Mark III"],
+        "lr_code": lambda c: sms_par(c),
+        "core_dir": "drizzt.SMSCheats",
+        "platform": "sms",
+        "rom_exts": ['.sms'],
+        "db_folder": "SMS",
+        "max_codes": 64,
+        "index_bits": 11,
+        "cheat_ext": ".gg",
+        "mode_addr": 0x300,
+        "switch_base": 0x400,
+        "copier_header": 512,
+        "custom_example": "C123:05 0456?3D:00",
+        "fill_options": ['Region', 'TV System', 'FM Sound', 'Sprites Per Line', 'Blank Border', 'BIOS', 'Legacy Palette'],
+    },
+    "gg": {
+        "libretro": ["Sega - Game Gear"],
+        "lr_code": lambda c: sms_par(c),
+        "core_dir": "drizzt.GGCheats",
+        "platform": "gg",
+        "rom_exts": ['.gg'],
+        "db_folder": "SMS",
+        "max_codes": 64,
+        "index_bits": 11,
+        "cheat_ext": ".gg",
+        "mode_addr": 0x300,
+        "switch_base": 0x400,
+        "copier_header": 512,
+        "custom_example": "C123:05 0456?3D:00",
+        "fill_options": ['Region', 'Sprites Per Line', 'Game Gear Resolution', 'Game Gear Link'],
+    },
+    "sg1000": {
+        "libretro": ["Sega - SG-1000"],
+        "lr_code": lambda c: sms_par(c),
+        "core_dir": "drizzt.SG-1000Cheats",
+        "platform": "sg1000",
+        "rom_exts": ['.sg'],
+        "db_folder": "SMS",
+        "max_codes": 64,
+        "index_bits": 11,
+        "cheat_ext": ".gg",
+        "mode_addr": 0x300,
+        "switch_base": 0x400,
+        "custom_example": "C123:05",
+        "fill_options": ['Region', 'TV System', 'Sprites Per Line', 'Blank Border'],
+    },
+    "lynx": {
+        "core_dir": "budude2.LynxCheats",
+        "platform": "lynx",
+        "rom_exts": [".lnx", ".lyx"],
+        "db_folder": "AtariLynx",
+        "max_codes": 32,  # MiSTer Lynx 金手指引擎最多 32 个码
+        "index_bits": 16,
+        "cheat_ext": ".gg",
+        "mode_addr": 0x300,
+        "switch_base": 0x400,
+        "magic_header": (b"LYNX", 64),
+        "custom_example": "0123:63",
+        "fill_options": ["Orientation", "Turbo", "Enable FF", "Enable FF Sound", "Flickerblend",
+                         "Sync 60 Hz", "240p"],
+    },
+    "jaguar": {
+        "core_dir": "mmnbass.JaguarCheats",
+        "platform": "jaguar",
+        "rom_exts": [".j64", ".jag", ".rom", ".bin"],
+        "db_folder": "Jaguar",
+        "libretro": ["Atari - Jaguar"],
+        "max_codes": 64,
+        "index_bits": 8,
+        "addr_shift": 1,  # 68000 16 位总线，按字地址存码
+        "byte_small": True,
+        "cheat_ext": ".gg",
+        "mode_addr": 0x40000300,
+        "switch_base": 0x40000400,
+        # Virtual Jaguar 的内存映射从 68000 地址 0 开始（2 MB 主内存）
+        "lr_addr": lambda a: a,
+        "lr_byte": lambda a, v: byte_record(a, v, 2),
+        "custom_example": "004000:0063",
+        "fill_options": [],
+    },
+    "vb": {
+        "core_dir": "maxhoov.VirtualBoyCheats",
+        "platform": "virtualboy",
+        "rom_exts": [".vb", ".vboy", ".bin"],
+        "db_folder": "VirtualBoy",
+        "libretro": ["Nintendo - Virtual Boy"],
+        "max_codes": 32,
+        "index_bits": 9,
+        "bytes_only": True,  # 核心只认单字节码，工具把 16/32 位码拆开
+        "cheat_ext": ".gg",
+        "mode_addr": 0x20000300,
+        "switch_base": 0x20000400,
+        "lr_addr": lambda a: a,
+        "lr_byte": lambda a, v: byte_record(a, v),
+        "lr_code": lambda c: vb_code(c),
+        "custom_example": "05003AFC:FF",
+        "fill_options": ["Display", "Handheld controls"],
+    },
+    "a2600": {
+        "core_dir": "Miasmark.2600Cheats",
+        "platform": "2600",
+        "rom_exts": ['.a26', '.bin'],
+        "db_folder": None,
+        "libretro": ['Atari - 2600'],
+        "max_codes": 64,
+        "index_bits": 11,
+        "cheat_ext": ".gg",
+        "mode_addr": 0x10000300,
+        "switch_base": 0x10000400,
+        "lr_addr": lambda a: a,
+        "lr_byte": lambda a, v: byte_record(a, v),
+        "custom_example": "00A5:09 F123?D0:EA",
+        "fill_options": [],
+    },
+    "a5200": {
+        "core_dir": "danmorelle.Atari5200Cheats",
+        "platform": "5200",
+        "rom_exts": ['.a52', '.bin', '.car', '.rom'],
+        "db_folder": None,
+        "libretro": ['Atari - 5200'],
+        "max_codes": 64,
+        "index_bits": 11,
+        "cheat_ext": ".gg",
+        "mode_addr": 0x40000310,
+        "switch_base": 0x40000440,
+        "lr_addr": lambda a: a,
+        "lr_byte": lambda a, v: byte_record(a, v),
+        "custom_example": "00A5:09 F123?D0:EA",
+        "fill_options": [],
+    },
+    "a7800": {
+        "core_dir": "Miasmark.7800Cheats",
+        "platform": "7800",
+        "rom_exts": ['.a78', '.a26', '.bin'],
+        "db_folder": None,
+        "libretro": ['Atari - 7800', 'Atari - 2600'],
+        "max_codes": 64,
+        "index_bits": 11,
+        "cheat_ext": ".gg",
+        "mode_addr": 0x10000300,
+        "switch_base": 0x10000400,
+        "lr_addr": lambda a: a,
+        "lr_byte": lambda a, v: byte_record(a, v),
+        "custom_example": "00A5:09 F123?D0:EA",
+        "fill_options": [],
+    },
+    "s32x": {
+        "core_dir": "armyofgnomes.32XCheats",
+        "platform": "32x",
+        "rom_exts": [".32x", ".md", ".bin", ".gen"],
+        "db_folder": "MegaDrive",
+        "libretro": ["Sega - 32X"],
+        "max_codes": 64,
+        "index_bits": 10,
+        "addr_shift": 1,
+        "byte_odd": True,
+        "cheat_ext": ".gg",
+        "mode_addr": 0x300,
+        "switch_base": 0x400,
+        "lr_addr": lambda a: a,
+        "lr_byte": lambda a, v: byte_record(a, v, 2),
+        "lr_code": lambda c: encode_custom(c, "genesis"),
+        "custom_example": "ATBT-AA32 FFFE12:0009",
+        "fill_options": ["Region", "6-Button Pad", "Audio Filter", "FM Chip", "HiFi PCM",
+                         "Composite Blend", "High Sprite Limit"],
+    },
+    "intv": {
+        "core_dir": "Miasmark.IntellivisionCheats",
+        "platform": "intv",
+        "rom_exts": [".int", ".bin", ".rom", ".luigi"],
+        "db_folder": None,
+        "libretro": ["Mattel - Intellivision"],
+        "max_codes": 64,
+        "index_bits": 10,
+        "cheat_ext": ".gg",
+        "mode_addr": 0x10000300,
+        "switch_base": 0x10000400,
+        # FreeIntv 的内存是每个 16 位字占 4 字节的数组：偏移 / 4 = CP1610 字地址
+        "lr_addr": lambda a: a,
+        "lr_byte": lambda a, v: byte_record(a // 4, v) if a % 4 == 0 else b"",
+        "custom_example": "015A:0063",
+        "fill_options": [],
+    },
+    "pm": {
+        "core_dir": "agg23.PokemonMiniCheats",
+        "platform": "poke_mini",
+        "rom_exts": [".min"],
+        "db_folder": None,
+        "libretro": [],
+        "max_codes": 64,
+        "index_bits": 11,
+        "cheat_ext": ".gg",
+        "mode_addr": 0x300,
+        "switch_base": 0x400,
+        "custom_example": "1234:63",
+        "fill_options": ["Frame Blend"],
+    },
+    "ws": {
+        "core_dir": "agg23.WonderSwanCheats",
+        "platform": "wonderswan",
+        "rom_exts": [".ws", ".wsc"],
+        "db_folder": None,
+        "libretro": [],
+        "max_codes": 64,
+        "index_bits": 10,
+        "cheat_ext": ".gg",
+        "mode_addr": 0x500,
+        "switch_base": 0x400,
+        "custom_example": "01234:63",
+        "fill_options": ["System Type", "CPU Turbo", "Triple Buffer", "Flickerblend", "Orientation",
+                         "Fast Forward"],
+    },
+    "ngpc": {
+        "core_dir": "janisc.NGPCCheats",
+        "platform": "ngpc",
+        "rom_exts": [".ngc", ".ngp", ".npc"],
+        "db_folder": None,
+        "libretro": [],
+        "max_codes": 64,  # 按字节最多 64 项（地址低 6 位不能重复）
+        "index_bits": 6,
+        "bytes_only": True,
+        "cheat_ext": ".gg",
+        "mode_addr": 0x300,
+        "switch_base": 0x400,
+        "lr_code": lambda c: vb_code(c),
+        "custom_example": "004C24:09",
+        "fill_options": ["System", "Language", "Mono Palette"],
+    },
+    "pcecd": {
+        "core_dir": "Mazamars312.PC Engine CDCheats",
+        "instance": "Mazamars312.PC Engine CD",
+        "platform": "pcecd",
+        "rom_exts": [".json"],
+        "db_folder": "TGFX16-CD",
+        "libretro": ["NEC - PC Engine CD - TurboGrafx-CD"],
+        "max_codes": 64,
+        "index_bits": 8,
+        "cheat_ext": ".gg",
+        "mode_addr": 0x500,
+        "switch_base": 0x400,
+        "custom_example": "1F0681:04",
+        "fill_options": ["Use Turbo Tap", "Use 6 Button Ctrl", "Button I Turbo", "Button II Turbo",
+                         "Extra Sprites", "Raw RGB Color", "Master Audio Boost", "CD Audio Boost"],
+    },
     "md": {
+        "libretro": ["Sega - Mega Drive - Genesis"],
         "core_dir": "ericlewis.GenesisCheats",
         "platform": "genesis",
         "rom_exts": [".md", ".bin", ".gen"],
@@ -192,7 +473,7 @@ def update_db(args):
     """下载整个金手指库，只保留 DB_FOLDERS 里的平台，替换 cheatdb。"""
     import shutil
     import tempfile
-    db_folders = sorted({c["db_folder"] for c in CORES.values()})
+    db_folders = sorted({c["db_folder"] for c in CORES.values() if c.get("db_folder")})
     log("正在下载整个金手指库（视网络需要几分钟）...")
     tmp = Path(tempfile.mkdtemp(prefix="pocket_cheats_"))
     try:
@@ -219,6 +500,23 @@ def update_db(args):
                     count += 1
         if not count:
             raise RuntimeError("下载的文件里没有找到金手指")
+        lr_folders = sorted({f for c in CORES.values() for f in c.get("libretro", [])})
+        if lr_folders:
+            log("正在下载 RetroArch 金手指库...")
+            archive2 = tmp / "libretro.zip"
+            req = urllib.request.Request(LIBRETRO_ARCHIVE, headers={"User-Agent": "pocket-cheats"})
+            with urllib.request.urlopen(req, timeout=300) as r, open(archive2, "wb") as f:
+                while chunk := r.read(1 << 20):
+                    f.write(chunk)
+            with zipfile.ZipFile(archive2) as z:
+                for info in z.infolist():
+                    parts = info.filename.split("/")
+                    # libretro-database-master/cht/<机种>/<游戏>.cht
+                    if (len(parts) == 4 and parts[1] == "cht" and parts[2] in lr_folders
+                            and parts[3].lower().endswith(".cht")):
+                        dest = new_db / "libretro" / parts[2] / parts[3]
+                        dest.parent.mkdir(parents=True, exist_ok=True)
+                        dest.write_bytes(z.read(info))
         (new_db / "VERSION.txt").write_text(time.strftime("%Y-%m-%d") + "\n", "utf-8")
         if DB_DIR.exists():
             shutil.rmtree(DB_DIR)
@@ -233,6 +531,115 @@ def update_db(args):
         return 1
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
+
+
+# ---------------------------------------------------------------- RetroArch (libretro) 金手指库
+# MiSTer 库没有的机种，用 libretro-database 的 .cht（按 No-Intro 游戏名匹配），
+# 放在 cheatdb/libretro/<机种文件夹>/<游戏名>.cht。
+
+LIBRETRO_ARCHIVE = "https://github.com/libretro/libretro-database/archive/refs/heads/master.zip"
+
+
+def libretro_folder(db, folder):
+    for cand in (db / "libretro" / folder, db / folder):
+        if cand.is_dir():
+            return cand
+    return None
+
+
+def parse_cht(path):
+    """读 .cht，返回 [{desc, code, address, value, ...}]（键已去掉 cheatN_ 前缀）。"""
+    entries = {}
+    for line in path.read_text("utf-8", errors="replace").splitlines():
+        m = re.match(r"\s*cheat(\d+)_(\w+)\s*=\s*\"?(.*?)\"?\s*$", line)
+        if m:
+            entries.setdefault(int(m.group(1)), {})[m.group(2)] = m.group(3)
+    return [entries[k] for k in sorted(entries)]
+
+
+def cht_records(entry, core):
+    """把一条 libretro 金手指转成 MiSTer 16 字节记录。转不了时抛 ValueError。"""
+    code = entry.get("code", "").strip()
+    if entry.get("handler") == "1" or (not code and entry.get("address")):
+        # RetroArch 内存修改：地址/值是十进制，地址是该核心内存映射里的偏移
+        if entry.get("cheat_type", "1") != "1":
+            raise ValueError("只支持“设为某个值”这类内存金手指")
+        size = int(entry.get("memory_search_size", "3"))
+        if size != 3 and size not in (4, 5):
+            raise ValueError("只支持 8/16/32 位金手指")
+        nbytes = {3: 1, 4: 2, 5: 4}[size]
+        addr = int(entry["address"])
+        value = int(entry.get("value", "0"))
+        count = max(1, int(entry.get("repeat_count", "1") or 1))
+        step_a = int(entry.get("repeat_add_to_address", "1") or 1)
+        step_v = int(entry.get("repeat_add_to_value", "0") or 0)
+        big = entry.get("big_endian", "false") == "true"
+        out = b""
+        for i in range(count):
+            a = core["lr_addr"](addr + i * step_a * nbytes)
+            v = value + i * step_v
+            vb = v.to_bytes(nbytes, "big" if big else "little")
+            # 按字节拆开（所有引擎都支持单字节码），地址顺序与内存一致
+            for k in range(nbytes):
+                out += core["lr_byte"](a + k, vb[k])
+        return out
+    if not code:
+        raise ValueError("空码")
+    parts = [c for c in re.split(r"[+\s]+", code) if c]
+    out = b""
+    for c in parts:
+        out += core.get("lr_code", lambda c: encode_custom(c, core["platform"]))(c)
+    return out
+
+
+def read_cht(path, core):
+    cheats, seen = [], set()
+    for e in parse_cht(path):
+        desc = (e.get("desc") or "").strip() or "Cheat"
+        if "??" in e.get("code", ""):
+            continue  # 需要自己填值的码（"??"）
+        try:
+            data = cht_records(e, core)
+        except (ValueError, KeyError):
+            continue
+        if not data:
+            continue
+        name = desc
+        n = 2
+        while name in seen:
+            name = f"{desc} {n}"
+            n += 1
+        seen.add(name)
+        cheats.append((name, data))
+    return cheats
+
+
+def vb_code(c):
+    """Virtual Boy：地址:值，值 2/4/8 位十六进制 = 8/16/32 位（引擎的宽度在 flags 第 4-6 位）。"""
+    m = re.fullmatch(r"([0-9A-Fa-f]{1,8}):([0-9A-Fa-f]{2}|[0-9A-Fa-f]{4}|[0-9A-Fa-f]{8})", c)
+    if not m:
+        raise ValueError(f"无法识别的码: {c}")
+    width = {2: 0x00, 4: 0x20, 8: 0x40}[len(m.group(2))]
+    return struct.pack("<IIII", width, int(m.group(1), 16), 0, int(m.group(2), 16))
+
+
+def snes_par(c):
+    """SNES Pro Action Replay：AAAAAAVV（24 位地址 + 1 字节）。Game Genie 码不转，跳过。"""
+    if not re.fullmatch(r"[0-9A-Fa-f]{8}", c):
+        raise ValueError(f"无法识别的码: {c}")
+    return struct.pack("<IIII", 0, int(c[:6], 16), 0, int(c[6:], 16))
+
+
+def sms_par(c):
+    """SMS / Game Gear Pro Action Replay：00AA-AAVV。"""
+    m = re.fullmatch(r"00([0-9A-Fa-f]{2})-?([0-9A-Fa-f]{2})([0-9A-Fa-f]{2})", c)
+    if m:
+        return struct.pack("<IIII", 0, int(m.group(1) + m.group(2), 16), 0, int(m.group(3), 16))
+    return encode_custom(c, "sms")
+
+
+def byte_record(addr, value, flags=0):
+    return struct.pack("<IIII", flags, addr, 0, value)
 
 
 # ---------------------------------------------------------------- 自定义金手指码
@@ -282,10 +689,20 @@ def decode_gb_game_genie(c):
 def encode_custom(text, platform="nes"):
     """把码文本转成 .gg 数据。
     NES: 'SXIOPO 075A:09 91D9?CE:AD'；MD: 'ATBT-AA4R FF0A1B:0009 01234A?4E75:4E71'；
-    GB/GBC: '00A-17B-C49 01FF12C1 C0A2:63'。"""
+    GB/GBC: '00A-17B-C49 01FF12C1 C0A2:63'；GBA: '02000100:63 03001234:03E7'。"""
     blob = b""
     for code in text.replace(",", " ").split():
         c = code.strip().upper().replace("-", "")
+        if platform == "gba" and ":" in c and "?" not in c:
+            # GBA：地址:值，值的位数决定写 1/2/4 字节；转成 MiSTer GBA 格式（4 字节对齐 + 字节掩码）
+            left, value = c.split(":")
+            addr, size = int(left, 16), len(value) // 2
+            if size not in (1, 2, 4) or (addr & 3) + size > 4:
+                raise ValueError(f"无法识别的码: {code}")
+            lane = addr & 3
+            mask = ((1 << size) - 1) << lane
+            blob += struct.pack("<IIII", mask << 4, addr & ~3, 0, int(value, 16) << (8 * lane))
+            continue
         if ":" in c:
             left, value = c.split(":")
             comp = None
@@ -461,13 +878,20 @@ def menu_names(names):
     return out
 
 
+def addr_of(v):
+    try:
+        return int(str(v.get("address", "-1")), 0)
+    except ValueError:
+        return -1
+
+
 def build_menu(core, base_vars, selected):
     reset = next((v for v in base_vars if v.get("type") == "action" and v.get("enabled")
                   and "reset" in v.get("name", "").lower()), None)
     options = [v for v in base_vars
                if v is not reset
                and not (v.get("type") == "action" and not v.get("enabled"))
-               and int(str(v.get("address", "0")), 0) != core["mode_addr"]]
+               and addr_of(v) != core["mode_addr"]]
     # 只读的诊断行（已加载 / 已启用的码数），放在金手指前面
     status = [v for v in options if v.get("type") == "list" and not v.get("writeonly")
               and str(v.get("address", "")).upper() in ("0X318", "0X31C")]
@@ -476,7 +900,7 @@ def build_menu(core, base_vars, selected):
     options.sort(key=lambda v: prefer.index(v["name"]) if v.get("name") in prefer else len(prefer))
 
     core_master = next((v for v in base_vars
-                        if int(str(v.get("address", "0")), 0) == core["mode_addr"]), None)
+                        if addr_of(v) == core["mode_addr"]), None)
     master = {
         "name": "Cheats", "id": core_master["id"] if core_master else 15, "type": "check", "enabled": True,
         "address": f"0x{core['mode_addr']:X}", "persist": True, "writeonly": True,
@@ -494,14 +918,31 @@ def build_menu(core, base_vars, selected):
     return {"interact": {"magic": "APF_VER_1", "variables": menu[:MAX_MENU], "messages": []}}
 
 
-def build_cheat_file(selected, byte_odd=False):
+def split_bytes(data):
+    """Virtual Boy：把 16/32 位码（flags 第 4-6 位是宽度）拆成单字节码（小端）。"""
+    out = b""
+    for off in range(0, len(data), 16):
+        flags, addr, comp, rep = struct.unpack("<IIII", data[off:off + 16])
+        n = {2: 2, 4: 4}.get((flags >> 4) & 7, 1)
+        for k in range(n):
+            out += struct.pack("<IIII", flags & 1, addr + k, (comp >> (8 * k)) & 0xFF,
+                               (rep >> (8 * k)) & 0xFF)
+    return out
+
+
+def build_cheat_file(selected, byte_odd=False, byte_small=False, bytes_only=False):
     out = bytearray()
     for group, (_, data) in enumerate(selected):
+        if bytes_only:
+            data = split_bytes(data)
         for off in range(0, len(data), 16):
             flags, addr, comp, rep = struct.unpack("<IIII", data[off:off + 16])
             flags = (flags & 0x00FFFFFF) | (group << 24)
             # MD：奇数地址上的单字节码（值不超过 FF）标成 8 位码，只改这一个字节，不碰相邻字节
             if byte_odd and addr & 1 and rep <= 0xFF and (not flags & 1 or comp <= 0xFF):
+                flags |= 2
+            # Jaguar：库里的单字节码偶数地址也有（逐字节写），值不超过 FF 的都按单字节处理
+            if byte_small and rep <= 0xFF and (not flags & 1 or comp <= 0xFF):
                 flags |= 2
             out += struct.pack("<IIII", flags, addr, comp, rep)
     return bytes(out)
@@ -532,7 +973,40 @@ def rom_crcs(path, core):
     header = core.get("copier_header", 0)
     if header and path.stat().st_size % 1024 == header:
         crcs.append(crc_of(path, header))
+    # Lynx .lnx 文件前面有 64 字节 "LYNX" 文件头，库里的 CRC 可能是去掉文件头的
+    magic = core.get("magic_header")
+    if magic:
+        with open(path, "rb") as f:
+            if f.read(len(magic[0])) == magic[0]:
+                crcs.append(crc_of(path, magic[1]))
     return crcs
+
+
+def instance_names(inst_json):
+    """CD 游戏可用来匹配的名字：instance 文件名、cue 文件名、游戏文件夹名。"""
+    names = [inst_json.stem]
+    try:
+        ins = json.loads(inst_json.read_text("utf-8"))["instance"]
+        names.append(Path(str(ins["data_slots"][0]["filename"]).replace("\\", "/")).stem)
+        dp = str(ins.get("data_path", "")).replace("\\", "/").strip("/")
+        if dp:
+            names.append(dp.split("/")[-1])
+    except Exception:
+        pass
+    return names
+
+
+def instance_cheat_path(sd, core, inst_json):
+    """CD 游戏：金手指文件名跟第一个数据槽（cue 文件）同名；放在已有存档的旁边，没有存档就放 common。"""
+    try:
+        slots = json.loads(inst_json.read_text("utf-8"))["instance"]["data_slots"]
+        first = Path(str(slots[0]["filename"]).replace("\\", "/")).stem
+    except Exception:
+        first = inst_json.stem
+    saves = sd / "Saves" / core["platform"]
+    for sav in saves.rglob(first + ".sav") if saves.exists() else []:
+        return sav.with_suffix(core["cheat_ext"])
+    return saves / "common" / (first + core["cheat_ext"])
 
 
 def sync_core(sd, key, core, args):
@@ -543,16 +1017,42 @@ def sync_core(sd, key, core, args):
     base_vars = json.loads((core_dir / "interact.json").read_text("utf-8"))["interact"]["variables"]
 
     rom_root = sd / "Assets" / core["platform"] / "common"
+    inst = core.get("instance")
+    if inst:
+        # CD 类核心：游戏是 instance JSON（Assets/<平台>/<核心文件夹>/...json）。
+        # 原版核心文件夹里的 instance 复制一份到金手指版核心的文件夹，Pocket 才会列出来。
+        src = sd / "Assets" / core["platform"] / inst
+        rom_root = sd / "Assets" / core["platform"] / core["core_dir"]
+        if src.is_dir():
+            for j in src.rglob("*.json"):
+                dst = rom_root / j.relative_to(src)
+                if not dst.exists():
+                    dst.parent.mkdir(parents=True, exist_ok=True)
+                    dst.write_bytes(j.read_bytes())
     roms = list(find_roms(rom_root, core["rom_exts"])) if rom_root.exists() else []
     log(f"[{key}] 找到 {len(roms)} 个 ROM")
     if not roms:
         return
 
     db = args.db or DB_DIR
-    try:
-        names = load_index(db, core["db_folder"])
-    except Exception:
-        log(f"[{key}] 本地金手指库里没有 {core['db_folder']}（{db}），请先运行 update_cheatdb.bat")
+    names = []
+    if core.get("db_folder"):
+        try:
+            names = load_index(db, core["db_folder"])
+        except Exception:
+            if not core.get("libretro"):
+                log(f"[{key}] 本地金手指库里没有 {core['db_folder']}（{db}），请先运行 update_cheatdb.bat")
+                return
+    lr_index = {}
+    for folder in core.get("libretro", []):
+        lr_dir = libretro_folder(db, folder)
+        if lr_dir:
+            for f in lr_dir.glob("*.cht"):
+                lr_index.setdefault(normalize(f.stem), f)
+                lr_index.setdefault(normalize(re.sub(r"\s*\(.*$", "", f.stem)), f)
+    custom_only = not core.get("db_folder") and not core.get("libretro")
+    if not names and not lr_index and not custom_only:
+        log(f"[{key}] 本地金手指库里没有这个机种的金手指，请先运行 update_cheatdb.bat")
         return
     by_crc, by_name = {}, {}
     for n in names:
@@ -560,6 +1060,7 @@ def sync_core(sd, key, core, args):
         if crc is not None:
             by_crc.setdefault(crc, n)
         by_name.setdefault(normalize(title), n)
+        by_name.setdefault("~" + normalize(re.sub(r"\s*\(.*$", "", title)), n)
 
     preset_root = sd / "Presets" / core["core_dir"] / "Interact" / core["platform"] / "common"
     n_status = sum(1 for v in base_vars if str(v.get("address", "")).upper() in ("0X318", "0X31C"))
@@ -571,7 +1072,12 @@ def sync_core(sd, key, core, args):
         rel = rom.relative_to(rom_root)
         crcs = rom_crcs(rom, core)
         crc = crcs[0]
-        pack = next((by_crc[c] for c in crcs if c in by_crc), None) or by_name.get(normalize(rom.stem))
+        stems = instance_names(rom) if inst else [rom.stem]
+        pack = next((by_crc[c] for c in crcs if c in by_crc), None) or \
+            next((by_name[normalize(t)] for t in stems if normalize(t) in by_name), None)
+        if not pack and (inst or not crcs):
+            pack = next((by_name[k] for t in stems
+                         if (k := "~" + normalize(re.sub(r"\s*\(.*$", "", t))) in by_name), None)
         sel_path = SELECT_DIR / core["platform"] / rel.with_suffix(".txt")
         loaded = load_selection(sel_path)
         if args.reset and loaded is not None:
@@ -581,7 +1087,18 @@ def sync_core(sd, key, core, args):
             keep_custom = []
 
         cheats = []
-        if pack:
+        lr_file = None
+        if not pack and lr_index:
+            lr_file = next((lr_index[normalize(t)] for t in stems if normalize(t) in lr_index), None) or \
+                next((lr_index[k] for t in stems
+                      if (k := normalize(re.sub(r"\s*\(.*$", "", t))) in lr_index), None)
+        if lr_file is not None:
+            stats["matched"] += 1
+            if args.dry_run:
+                log(f"  ✓ {rel}  ->  {lr_file.name} (RetroArch)")
+                continue
+            cheats = read_cht(lr_file, core)
+        elif pack:
             stats["matched"] += 1
             if args.dry_run:
                 log(f"  ✓ {rel}  ->  {pack}")
@@ -592,6 +1109,10 @@ def sync_core(sd, key, core, args):
                 log(f"  ! {rel}: {e}")
                 continue
         elif not (loaded[1] if loaded else keep_custom):
+            if custom_only and loaded is None and not args.dry_run:
+                # 这个机种没有金手指库：生成一个空清单，方便自己加码
+                write_selection(sel_path, rom.stem, crc, [], set(), [], max_slots, core["max_codes"],
+                                core.get("custom_example", "1234:56"))
             stats["nomatch"].append(str(rel))
             continue
 
@@ -606,7 +1127,11 @@ def sync_core(sd, key, core, args):
         for name, codes, on in custom:
             if on:
                 try:
-                    selected.append((name, encode_custom(codes, core["platform"])))
+                    if "lr_code" in core:
+                        selected.append((name, b"".join(core["lr_code"](c.strip().upper())
+                                                        for c in re.split(r"[+\s,]+", codes) if c.strip())))
+                    else:
+                        selected.append((name, encode_custom(codes, core["platform"])))
                 except ValueError as e:
                     log(f"  ! {rel}: 自定义金手指 {name}: {e}")
 
@@ -625,23 +1150,34 @@ def sync_core(sd, key, core, args):
             kept.append((name, data))
             total += n
 
-        title = pack_key(pack)[0] if pack else rom.stem
+        title = pack_key(pack)[0] if pack else (lr_file.stem if lr_file else rom.stem)
         write_selection(sel_path, title, crc, cheats, {n for n, _ in kept}, custom, max_slots,
                         core["max_codes"], core.get("custom_example", "SXIOPO 075A:09"))
 
         # 金手指文件和存档放在一起：Saves/<平台>/common/<子文件夹>/<游戏名>.gg
         # Pocket 开游戏时会像读存档一样自动加载它
         cheat_path = sd / "Saves" / core["platform"] / "common" / rel.with_suffix(core["cheat_ext"])
+        if inst:
+            cheat_path = instance_cheat_path(sd, core, rom)
         # 清理旧版本放在 ROM 旁边的文件
-        for old in (rom.with_suffix(core["cheat_ext"]), rom.with_name(rom.name + core["cheat_ext"])):
-            if old.exists():
-                old.unlink()
+        # （只有 NES 早期版本这样放过；绝不能删 ROM 本身，比如 Game Gear 的 ROM 也是 .gg）
+        if core.get("legacy_cleanup"):
+            for old in (rom.with_suffix(core["cheat_ext"]), rom.with_name(rom.name + core["cheat_ext"])):
+                if old != rom and old.suffix.lower() not in core["rom_exts"] and old.exists():
+                    old.unlink()
         preset_path = preset_root / rel.with_suffix(".json")
         if kept:
             cheat_path.parent.mkdir(parents=True, exist_ok=True)
-            cheat_path.write_bytes(build_cheat_file(kept, core.get("byte_odd", False)))
+            cheat_path.write_bytes(build_cheat_file(kept, core.get("byte_odd", False),
+                                                     core.get("byte_small", False),
+                                                     core.get("bytes_only", False)))
             preset_path.parent.mkdir(parents=True, exist_ok=True)
             preset_path.write_text(json.dumps(build_menu(core, base_vars, kept), indent=2), "utf-8")
+            if inst:
+                # instance 游戏的专属菜单位置没法确定，两个可能的位置都写一份
+                alt = sd / "Presets" / core["core_dir"] / "Interact" / core["platform"] / core["core_dir"] / rel.with_suffix(".json")
+                alt.parent.mkdir(parents=True, exist_ok=True)
+                alt.write_text(preset_path.read_text("utf-8"), "utf-8")
             stats["written"] += 1
             log(f"  ✓ {rel}: {len(kept)} 条金手指（库里共 {len(cheats)} 条）")
         else:
