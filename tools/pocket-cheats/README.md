@@ -9,7 +9,8 @@ database, writes the cheat file (`Saves/<platform>/common/<game>.gg`) and a per-
 | File | What it does / 作用 |
 |---|---|
 | `update_cheatdb.bat` | Download the cheat databases into `cheatdb/` (the only online step) / 下载金手指库（唯一需要联网的一步） |
-| `sync_cheats.bat` | Sync the SD card (asks for the drive letter) / 同步 SD 卡（会询问盘符） |
+| `sync_cheats.bat` | Sync the SD card (asks for the drive letter). Games that already have a cheat file are skipped unless you edited their list / 同步 SD 卡（会询问盘符）。已经有金手指的游戏会跳过，除非改过它的勾选清单 |
+| `resync_all_cheats.bat` | Rewrite every game's cheat file (use after updating the database) / 所有游戏都重新写入（更新金手指库后用） |
 | `reset_cheats.bat` | Same as sync, but resets every game's selection to the default / 同步并把勾选恢复默认 |
 | `selections/<platform>/<game>.txt` | Which cheats go into the menu; edit `[x]`, add your own codes, sync again / 改 `[x]`、加自定义码后再同步 |
 

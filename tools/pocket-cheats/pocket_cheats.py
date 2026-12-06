@@ -469,65 +469,109 @@ def normalize(name):
     return re.sub(r"[^a-z0-9]+", "", name.lower())
 
 
+def download(urls, dest, label, timeout=60, tries=3):
+    """依次尝试几个地址，每个重试几次。成功返回 True。"""
+    for url in urls:
+        for attempt in range(1, tries + 1):
+            try:
+                req = urllib.request.Request(url, headers={"User-Agent": "pocket-cheats"})
+                with urllib.request.urlopen(req, timeout=timeout) as r, open(dest, "wb") as f:
+                    total = int(r.headers.get("Content-Length") or 0)
+                    done = 0
+                    while chunk := r.read(1 << 20):
+                        f.write(chunk)
+                        done += len(chunk)
+                        pct = f" / {total / 1e6:.0f} MB" if total else ""
+                        print(f"\r  {label}: 已下载 {done / 1e6:.0f} MB{pct}", end="", flush=True)
+                print()
+                if total and done < total:
+                    raise IOError(f"下载不完整（{done} / {total} 字节）")
+                zipfile.ZipFile(dest).close()  # 检查是不是完整的 zip
+                return True
+            except Exception as e:
+                print()
+                log(f"  {label} 下载失败（{url}，第 {attempt} 次）: {e}")
+                time.sleep(3)
+    return False
+
+
 def update_db(args):
-    """下载整个金手指库，只保留 DB_FOLDERS 里的平台，替换 cheatdb。"""
+    """下载 MiSTer 和 RetroArch 金手指库，替换 cheatdb。
+    哪个下载失败，就保留 cheatdb 里原来的那部分，不影响另一部分。"""
     import shutil
     import tempfile
     db_folders = sorted({c["db_folder"] for c in CORES.values() if c.get("db_folder")})
-    log("正在下载整个金手指库（视网络需要几分钟）...")
+    lr_folders = sorted({f for c in CORES.values() for f in c.get("libretro", [])})
     tmp = Path(tempfile.mkdtemp(prefix="pocket_cheats_"))
     try:
-        archive = tmp / "cheats.zip"
-        req = urllib.request.Request(REPO_ARCHIVE, headers={"User-Agent": "pocket-cheats"})
-        with urllib.request.urlopen(req, timeout=120) as r, open(archive, "wb") as f:
-            done = 0
-            while chunk := r.read(1 << 20):
-                f.write(chunk)
-                done += len(chunk)
-                print(f"\r  已下载 {done / 1e6:.0f} MB", end="", flush=True)
-        print()
         new_db = tmp / "cheatdb"
-        count = 0
-        with zipfile.ZipFile(archive) as z:
-            for info in z.infolist():
-                parts = info.filename.split("/")
-                # Cheats_MiSTer-main/Cheats/<平台>/<游戏>.zip
-                if (len(parts) == 4 and parts[1] == "Cheats" and parts[2] in db_folders
-                        and parts[3].lower().endswith(".zip")):
-                    dest = new_db / parts[2] / parts[3]
-                    dest.parent.mkdir(parents=True, exist_ok=True)
-                    dest.write_bytes(z.read(info))
-                    count += 1
-        if not count:
-            raise RuntimeError("下载的文件里没有找到金手指")
-        lr_folders = sorted({f for c in CORES.values() for f in c.get("libretro", [])})
-        if lr_folders:
-            log("正在下载 RetroArch 金手指库...")
-            archive2 = tmp / "libretro.zip"
-            req = urllib.request.Request(LIBRETRO_ARCHIVE, headers={"User-Agent": "pocket-cheats"})
-            with urllib.request.urlopen(req, timeout=300) as r, open(archive2, "wb") as f:
-                while chunk := r.read(1 << 20):
-                    f.write(chunk)
+        new_db.mkdir()
+        mister_ok = lr_ok = False
+
+        log("正在下载 MiSTer 金手指库...")
+        archive = tmp / "cheats.zip"
+        if download([REPO_ARCHIVE], archive, "MiSTer 金手指库", timeout=120):
+            count = 0
+            with zipfile.ZipFile(archive) as z:
+                for info in z.infolist():
+                    parts = info.filename.split("/")
+                    # Cheats_MiSTer-main/Cheats/<平台>/<游戏>.zip
+                    if (len(parts) == 4 and parts[1] == "Cheats" and parts[2] in db_folders
+                            and parts[3].lower().endswith(".zip")):
+                        dest = new_db / parts[2] / parts[3]
+                        dest.parent.mkdir(parents=True, exist_ok=True)
+                        dest.write_bytes(z.read(info))
+                        count += 1
+            mister_ok = count > 0
+
+        log("正在下载 RetroArch 金手指库...")
+        archive2 = tmp / "libretro.zip"
+        if download(LIBRETRO_ARCHIVES, archive2, "RetroArch 金手指库", timeout=120):
+            count = 0
             with zipfile.ZipFile(archive2) as z:
                 for info in z.infolist():
                     parts = info.filename.split("/")
-                    # libretro-database-master/cht/<机种>/<游戏>.cht
-                    if (len(parts) == 4 and parts[1] == "cht" and parts[2] in lr_folders
-                            and parts[3].lower().endswith(".cht")):
-                        dest = new_db / "libretro" / parts[2] / parts[3]
+                    # buildbot 的包: <机种>/<游戏>.cht；GitHub 的包: libretro-database-master/cht/<机种>/<游戏>.cht
+                    if len(parts) == 4 and parts[1] == "cht":
+                        parts = parts[2:]
+                    if (len(parts) == 2 and parts[0] in lr_folders
+                            and parts[1].lower().endswith(".cht")):
+                        dest = new_db / "libretro" / parts[0] / parts[1]
                         dest.parent.mkdir(parents=True, exist_ok=True)
                         dest.write_bytes(z.read(info))
+                        count += 1
+            lr_ok = count > 0
+
+        if not mister_ok and not lr_ok:
+            raise RuntimeError("两个金手指库都没有下载成功，原来的金手指库保持不变")
+        # 没下载成功的那部分，沿用原来的
+        if DB_DIR.exists():
+            for old in DB_DIR.iterdir():
+                if not old.is_dir():
+                    continue
+                keep = (old.name == "libretro" and not lr_ok) or (old.name != "libretro" and not mister_ok)
+                if keep and not (new_db / old.name).exists():
+                    shutil.copytree(old, new_db / old.name)
+        if not mister_ok:
+            log("MiSTer 金手指库没下载成功，继续使用原来的那份")
+        if not lr_ok:
+            log("RetroArch 金手指库没下载成功，继续使用原来的那份")
         (new_db / "VERSION.txt").write_text(time.strftime("%Y-%m-%d") + "\n", "utf-8")
         if DB_DIR.exists():
             shutil.rmtree(DB_DIR)
         shutil.move(str(new_db), str(DB_DIR))
-        for folder in sorted(p.name for p in DB_DIR.iterdir() if p.is_dir()):
+        for folder in sorted(p.name for p in DB_DIR.iterdir() if p.is_dir() and p.name != "libretro"):
             log(f"  {folder}: {len(list((DB_DIR / folder).glob('*.zip')))} 个游戏")
+        lr_dir = DB_DIR / "libretro"
+        if lr_dir.is_dir():
+            for folder in sorted(p.name for p in lr_dir.iterdir() if p.is_dir()):
+                log(f"  RetroArch {folder}: {len(list((lr_dir / folder).glob('*.cht')))} 个游戏")
         log(f"金手指库已更新: {DB_DIR}")
         return 0
     except Exception as e:
         log(f"更新失败: {e}")
-        log(f"也可以用浏览器下载 {REPO_ARCHIVE} ，解压后用 sync 的 --db 选项指定解压出来的文件夹")
+        log(f"也可以用浏览器下载 {REPO_ARCHIVE} 和 {LIBRETRO_ARCHIVES[0]}，"
+            "解压后用 sync 的 --db 选项指定解压出来的文件夹")
         return 1
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
@@ -537,7 +581,11 @@ def update_db(args):
 # MiSTer 库没有的机种，用 libretro-database 的 .cht（按 No-Intro 游戏名匹配），
 # 放在 cheatdb/libretro/<机种文件夹>/<游戏名>.cht。
 
-LIBRETRO_ARCHIVE = "https://github.com/libretro/libretro-database/archive/refs/heads/master.zip"
+# RetroArch 官方"更新金手指"用的包（约 40 MB）；不行再试 GitHub 的整个数据库（很大）。
+LIBRETRO_ARCHIVES = [
+    "https://buildbot.libretro.com/assets/frontend/cheats.zip",
+    "https://github.com/libretro/libretro-database/archive/refs/heads/master.zip",
+]
 
 
 def libretro_folder(db, folder):
@@ -1066,10 +1114,19 @@ def sync_core(sd, key, core, args):
     n_status = sum(1 for v in base_vars if str(v.get("address", "")).upper() in ("0X318", "0X31C"))
     max_slots = min(MAX_SWITCHES, MAX_MENU - 2 - n_status)  # 菜单还要放"重置"、总开关和诊断行
     default_slots = min(args.slots, max_slots)
-    stats = {"matched": 0, "written": 0, "nomatch": []}
+    stats = {"matched": 0, "written": 0, "skipped": 0, "nomatch": []}
 
     for rom in roms:
         rel = rom.relative_to(rom_root)
+        sel_path = SELECT_DIR / core["platform"] / rel.with_suffix(".txt")
+        # 已经有金手指文件、而且之后没改过勾选清单的游戏，直接跳过（--force 全部重写）
+        if not (getattr(args, "force", False) or args.reset or args.dry_run):
+            done_path = (instance_cheat_path(sd, core, rom) if inst else
+                         sd / "Saves" / core["platform"] / "common" / rel.with_suffix(core["cheat_ext"]))
+            if done_path.exists() and (not sel_path.exists()
+                                       or sel_path.stat().st_mtime <= done_path.stat().st_mtime + 2):
+                stats["skipped"] += 1
+                continue
         crcs = rom_crcs(rom, core)
         crc = crcs[0]
         stems = instance_names(rom) if inst else [rom.stem]
@@ -1078,7 +1135,6 @@ def sync_core(sd, key, core, args):
         if not pack and (inst or not crcs):
             pack = next((by_name[k] for t in stems
                          if (k := "~" + normalize(re.sub(r"\s*\(.*$", "", t))) in by_name), None)
-        sel_path = SELECT_DIR / core["platform"] / rel.with_suffix(".txt")
         loaded = load_selection(sel_path)
         if args.reset and loaded is not None:
             keep_custom = loaded[1]  # --reset 只重建库里金手指的勾选，自定义码保留
@@ -1186,6 +1242,8 @@ def sync_core(sd, key, core, args):
                     p.unlink()
             log(f"  - {rel}: 没有勾选金手指")
 
+    if stats["skipped"]:
+        log(f"[{key}] 跳过 {stats['skipped']} 个已有金手指的游戏（要全部重写请加 --force）")
     log(f"[{key}] 匹配到 {stats['matched']} 个游戏，写入 {stats['written']} 个")
     if stats["nomatch"]:
         log(f"[{key}] 库里没找到 {len(stats['nomatch'])} 个:")
@@ -1207,6 +1265,8 @@ def main():
                    help=f"默认勾选的金手指条数（最多 14，默认 {DEFAULT_SLOTS}）")
     s.add_argument("--core", choices=sorted(CORES), help="只处理某个核心")
     s.add_argument("--reset", action="store_true", help="按默认规则重新勾选（保留自定义码）")
+    s.add_argument("--force", action="store_true",
+                   help="已经有金手指的游戏也重新写入（默认跳过，除非改过它的勾选清单）")
     s.add_argument("--db", type=Path, help="使用指定的金手指库文件夹（默认是工具旁边的 cheatdb）")
     sub.add_parser("update", help="联网下载最新金手指库到 cheatdb 文件夹")
     args = p.parse_args()
